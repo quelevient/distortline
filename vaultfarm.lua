@@ -1,13 +1,3 @@
--- ts the settings boi
--- idc if u have src dork ts vibecoded
---   getgenv().Csync = true
---   getgenv().RedeemCodes = true
---   getgenv().Status = true
---   getgenv().Serverhop = true
---   getgenv().DisableRendering = true
---   getgenv().FPSCap = 30
---   loadstring(game:HttpGet("https://raw.githubusercontent.com/quelevient/distortline/refs/heads/main/vaultfarm.lua"))()
-
 local Csync = getgenv().Csync == true
 local RedeemCodes = getgenv().RedeemCodes == true
 local StatusOn = getgenv().Status ~= false
@@ -48,9 +38,9 @@ local GUN_ALIASES = {
     ["rifle"] = { tool = "[Rifle]", ammo = "Rifle Ammo" },
 }
 local GUN = GUN_ALIASES[tostring(getgenv().Gun or "LMG"):lower()] or GUN_ALIASES["lmg"]
-----------------------------------------------------------------
--- status indicator
-----------------------------------------------------------------
+
+
+
 local statusGui = Instance.new("ScreenGui")
 statusGui.Name = "VaultFarmStatus"
 statusGui.ResetOnSpawn = false
@@ -80,9 +70,9 @@ local function status(text)
     statusLabel.Text = text
 end
 
-----------------------------------------------------------------
--- character / loading
-----------------------------------------------------------------
+
+
+
 local function char()
     return LocalPlayer.Character
 end
@@ -97,8 +87,8 @@ local function humanoid()
     return c and c:FindFirstChildOfClass("Humanoid")
 end
 
--- like Distorted Codeline: wait until the game loaded, the character exists,
--- has a live humanoid and the spawn forcefield is gone
+
+
 local function waitForCharacter()
     if not game:IsLoaded() then
         game.Loaded:Wait()
@@ -116,9 +106,9 @@ local function waitForCharacter()
     return false
 end
 
-----------------------------------------------------------------
--- csync (skidded from Distorted Codeline's desync)
-----------------------------------------------------------------
+
+
+
 local voidFrame, realCFrame, realLinear, realAngular, physRoot
 
 local function restoreRoot()
@@ -175,11 +165,12 @@ if Csync then
         physRoot:ApplyImpulse(Vector3.new(mass * 0.05 * ((math.floor(os.clock() * 2) % 2 == 0) and 1 or -1), 0, 0))
     end)
     RunService.PreSimulation:Connect(restoreRoot)
+    RunService:BindToRenderStep("vault_desync_restore", Enum.RenderPriority.First.Value, restoreRoot)
 end
 
-----------------------------------------------------------------
--- inventory / ammo
-----------------------------------------------------------------
+
+
+
 local function inventory()
     local tools = {}
     local c = char()
@@ -233,9 +224,9 @@ local function ammoOf(tool)
     return mag, spare
 end
 
-----------------------------------------------------------------
--- shop
-----------------------------------------------------------------
+
+
+
 local function shopFolder()
     local ignored = workspace:FindFirstChild("Ignored")
     return ignored and ignored:FindFirstChild("Shop")
@@ -270,7 +261,7 @@ local function buyItem(name)
     end
     local old = detector.MaxActivationDistance
     pcall(function() detector.MaxActivationDistance = math.huge end)
-    teleport(part.Position + Vector3.new(0, -4, 0))
+    teleportReal(part.Position + Vector3.new(0, -4, 0))
     task.wait(0.25)
     pcall(fireclickdetector, detector)
     task.wait(0.4)
@@ -282,9 +273,9 @@ local function buyItem(name)
     return true
 end
 
-----------------------------------------------------------------
--- vault
-----------------------------------------------------------------
+
+
+
 local function vaultModels()
     local vaults = {}
     for _, obj in ipairs(workspace:GetDescendants()) do
@@ -316,9 +307,9 @@ local function reload(tool)
     return pcall(function() MainEvent:FireServer("Reload", tool) end)
 end
 
-----------------------------------------------------------------
--- grenades
-----------------------------------------------------------------
+
+
+
 local function useGrenades()
     status("vault: purchasing grenades")
     local used = 0
@@ -328,7 +319,7 @@ local function useGrenades()
             buyItem(CONFIG.grenadeName)
             grenade = findTool(CONFIG.grenadeName)
         end
-        -- the buy teleports you to the shop: come back to the vault before it goes off
+        
         teleport(CONFIG.entryPos)
         task.wait(0.35)
         local hum = humanoid()
@@ -357,9 +348,9 @@ local function useGrenades()
     return used
 end
 
-----------------------------------------------------------------
--- money (skidded cash aura)
-----------------------------------------------------------------
+
+
+
 local function money()
     local data = LocalPlayer:FindFirstChild("DataFolder")
     local currency = data and data:FindFirstChild("Currency")
@@ -406,9 +397,9 @@ local function claimCash()
     status("vault: claiming cash.. (" .. tostring(money()) .. "$)")
 end
 
-----------------------------------------------------------------
--- code redemption (skidded from Distorted Codeline)
-----------------------------------------------------------------
+
+
+
 local function redeemCodes()
     if not RedeemCodes then return end
     task.spawn(function()
@@ -432,7 +423,7 @@ local function redeemCodes()
         local sent = 0
         for _, code in ipairs(codes) do
             if attempts[code] then
-                -- already tried
+                
             else
                 attempts[code] = true
                 pcall(function() MainEvent:FireServer("EnterPromoCode", code) end)
@@ -444,9 +435,9 @@ local function redeemCodes()
     end)
 end
 
-----------------------------------------------------------------
--- server hop with re-execute
-----------------------------------------------------------------
+
+
+
 local function queueSelf()
     local payload = string.format(
         "getgenv().Csync=%s;getgenv().RedeemCodes=%s;getgenv().Status=%s;getgenv().Serverhop=%s;getgenv().DisableRendering=%s;getgenv().FPSCap=%d;loadstring(game:HttpGet('%s'))()",
@@ -483,7 +474,7 @@ local function serverHop()
     TeleportService:Teleport(game.PlaceId, LocalPlayer)
 end
 
--- if the game kicks you, rejoin on our own terms
+
 do
     local rejoining = false
     local function rejoin(reason)
@@ -513,15 +504,15 @@ do
         end
         return oldNamecall(self, ...)
     end))
-    -- if the disconnect got through anyway, try once from the player removing
+    
     LocalPlayer.AncestryChanged:Connect(function(_, parent)
         if not parent then rejoin("disconnected") end
     end)
 end
 
-----------------------------------------------------------------
--- anti stomp (always on)
-----------------------------------------------------------------
+
+
+
 task.spawn(function()
     while true do
         task.wait(0.1)
@@ -538,9 +529,9 @@ task.spawn(function()
     end
 end)
 
-----------------------------------------------------------------
--- zero recoil
-----------------------------------------------------------------
+
+
+
 do
     local makeClosure = newcclosure or function(fn)
         return fn
@@ -570,9 +561,9 @@ do
     end
 end
 
-----------------------------------------------------------------
--- main
-----------------------------------------------------------------
+
+
+
 local function farmOnce()
     status("vault: loading in...")
     if not waitForCharacter() then return end
@@ -583,14 +574,14 @@ local function farmOnce()
         return
     end
 
-    -- 1. grenade at the entry
+    
     teleport(CONFIG.entryPos)
     task.wait(0.5)
     status("vault: activating grenades")
     useGrenades()
     status("vault: voiding")
     teleport(Vector3.new(8000, 3000, 8000))
-    -- hold the lmg and reload while the grenade cooks
+    
     pcall(function()
         local tool = findTool(GUN.tool)
         local hum = humanoid()
@@ -603,15 +594,15 @@ local function farmOnce()
     end)
     task.wait(CONFIG.grenadeCount * 2.2)
 
-    -- 2. middle: real character teleport, csync and the lmg don't mix
+    
     syncDesync()
     teleportReal(CONFIG.insidePos)
     task.wait(0.5)
 
-    -- 3. the lmg
+    
     local lmg = findTool(GUN.tool)
     if not lmg then
-        status("vault: purchasing lmg")
+        status("vault: purchasing " .. GUN.tool)
         buyItem(GUN.tool)
         lmg = findTool(GUN.tool)
     end
@@ -622,7 +613,7 @@ local function farmOnce()
     pcall(function() lmg.Parent = char() end)
     task.wait(0.2)
 
-    -- 4. open every vault, one model at a time
+    
     local targets = {}
     for _, vault in ipairs(vaultModels()) do
         local head = vault:FindFirstChild("Head") or vault:FindFirstChild("Door")
@@ -660,14 +651,14 @@ local function farmOnce()
         end
     end
 
-    -- 5. cash
+    
     claimCash()
 
-    -- 6. next server
+    
     serverHop()
 end
 
--- setup toggles
+
 if DisableRendering then
     pcall(function() RunService:Set3dRenderingEnabled(false) end)
 end

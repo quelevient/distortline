@@ -40,11 +40,11 @@ local CONFIG = {
 
 local GUN_ALIASES = {
     ["lmg"] = { tool = "[LMG]", ammo = "LMG Ammo" },
-    ["drum-shotgun"] = { tool = "[Drum-Shotgun]", ammo = "Drum-Shotgun Ammo" },
-    ["drum shotgun"] = { tool = "[Drum-Shotgun]", ammo = "Drum-Shotgun Ammo" },
+    ["drum-shotgun"] = { tool = "[Drum-ShotGun]", ammo = "Drum-ShotGun Ammo" },
+    ["drum shotgun"] = { tool = "[Drum-ShotGun]", ammo = "Drum-ShotGun Ammo" },
     ["double-barrel"] = { tool = "[Double-Barrel SG]", ammo = "Double-Barrel SG Ammo" },
     ["double-barrel sg"] = { tool = "[Double-Barrel SG]", ammo = "Double-Barrel SG Ammo" },
-    ["shotgun"] = { tool = "[Shotgun]", ammo = "Shotgun Ammo" },
+    ["shotgun"] = { tool = "[ShotGun]", ammo = "ShotGun Ammo" },
     ["rifle"] = { tool = "[Rifle]", ammo = "Rifle Ammo" },
 }
 local GUN = GUN_ALIASES[tostring(getgenv().Gun or "LMG"):lower()] or GUN_ALIASES["lmg"]

@@ -47,7 +47,8 @@ local GUN_ALIASES = {
     ["shotgun"] = { tool = "[ShotGun]", ammo = "ShotGun Ammo" },
     ["rifle"] = { tool = "[Rifle]", ammo = "Rifle Ammo" },
 }
-local GUN = GUN_ALIASES[tostring(getgenv().Gun or "LMG"):lower()] or GUN_ALIASES["lmg"]
+local GunChoice = tostring(getgenv().Gun or "LMG")
+local GUN = GUN_ALIASES[GunChoice:lower()] or GUN_ALIASES["lmg"]
 
 
 
@@ -450,8 +451,8 @@ end
 
 local function queueSelf()
     local payload = string.format(
-        "getgenv().Csync=%s;getgenv().RedeemCodes=%s;getgenv().Status=%s;getgenv().Serverhop=%s;getgenv().DisableRendering=%s;getgenv().FPSCap=%d;loadstring(game:HttpGet('%s'))()",
-        tostring(Csync), tostring(RedeemCodes), tostring(StatusOn), tostring(ServerhopOn), tostring(DisableRendering), FPSCap, SCRIPT_URL
+        "getgenv().Csync=%s;getgenv().RedeemCodes=%s;getgenv().Status=%s;getgenv().Serverhop=%s;getgenv().DisableRendering=%s;getgenv().FPSCap=%d;getgenv().Gun=%q;loadstring(game:HttpGet('%s'))()",
+        tostring(Csync), tostring(RedeemCodes), tostring(StatusOn), tostring(ServerhopOn), tostring(DisableRendering), FPSCap, GunChoice, SCRIPT_URL
     )
     local queue = queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
     if queue then

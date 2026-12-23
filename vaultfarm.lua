@@ -313,15 +313,17 @@ local function vaultModels()
     return vaults
 end
 
-local function shoot(target)
-    local tool = findTool(GUN.tool)
+local equippedTool = nil
+local function shoot(target, tool)
+    tool = tool or findTool(GUN.tool)
     local r = root()
     if not tool or not r or not target then return false end
     if tool.Parent ~= char() then
         pcall(function() tool.Parent = char() end)
     end
     local hum = humanoid()
-    if hum then
+    if hum and equippedTool ~= tool then
+        equippedTool = tool
         pcall(function() hum:EquipTool(tool) end)
     end
     local handle = tool:FindFirstChild("Handle")
@@ -598,6 +600,22 @@ end
 
 
 
+local function setViewmodelFx(enabled)
+    if getgenv().NoShotFX ~= true then return end
+    pcall(function()
+        local containers = { workspace:FindFirstChild("ViewModel"), workspace.CurrentCamera }
+        for _, container in ipairs(containers) do
+            if container then
+                for _, obj in ipairs(container:GetDescendants()) do
+                    if obj:IsA("ParticleEmitter") or obj:IsA("Beam") or obj:IsA("Trail") then
+                        obj.Enabled = enabled
+                    end
+                end
+            end
+        end
+    end)
+end
+
 local function farmOnce()
     status("vault: loading in...")
     if not waitForCharacter() then return end
@@ -656,6 +674,7 @@ local function farmOnce()
             targets[#targets + 1] = vault
         end
     end
+    setViewmodelFx(false)
     local shootTool = findTool(GUN.tool)
     local ammoTick = 0
     for _, vault in ipairs(targets) do
@@ -689,12 +708,13 @@ local function farmOnce()
                     task.wait(1.0)
                 end
             end
-            shoot(head)
+            shoot(head, tool)
             task.wait(0.08)
         end
     end
 
     
+    setViewmodelFx(true)
     claimCash()
 
     

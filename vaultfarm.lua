@@ -272,11 +272,17 @@ local function buyItem(name)
     end
     local old = detector.MaxActivationDistance
     pcall(function() detector.MaxActivationDistance = math.huge end)
-    teleportReal(part.Position + Vector3.new(0, -4, 0))
+    teleport(part.Position + Vector3.new(0, -4, 0))
     task.wait(0.25)
     pcall(fireclickdetector, detector)
     task.wait(0.4)
     if not findTool(name) then
+        pcall(fireclickdetector, detector)
+        task.wait(0.3)
+    end
+    if not findTool(name) then
+        teleportReal(part.Position + Vector3.new(0, -4, 0))
+        task.wait(0.2)
         pcall(fireclickdetector, detector)
         task.wait(0.3)
     end
@@ -677,6 +683,7 @@ if FPSCap > 0 and type(setfpscap) == "function" then
     pcall(setfpscap, FPSCap)
 end
 
+print(string.format("[vault farm] csync=%s gun=%s serverhop=%s status=%s", tostring(Csync), GunChoice, tostring(ServerhopOn), tostring(StatusOn)))
 redeemCodes()
 
 task.spawn(function()

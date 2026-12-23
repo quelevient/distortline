@@ -357,16 +357,15 @@ local function money()
     return currency and tonumber(currency.Value) or nil
 end
 
-local function getMoneyDrops()
+local function getMoneyDrops(origin)
     local found = {}
     local ignored = workspace:FindFirstChild("Ignored")
     local drop = ignored and ignored:FindFirstChild("Drop")
-    local r = root()
-    if not drop or not r then return found end
+    if not drop or not origin then return found end
     for _, child in ipairs(drop:GetChildren()) do
         if child.Name == "MoneyDrop" then
             local pos = child:GetAttribute("OriginalPos") or (child:IsA("BasePart") and child.Position)
-            if typeof(pos) == "Vector3" and (pos - r.Position).Magnitude <= CONFIG.cashRadius then
+            if typeof(pos) == "Vector3" and (pos - origin).Magnitude <= CONFIG.cashRadius then
                 found[#found + 1] = child
             end
         end
@@ -375,8 +374,10 @@ local function getMoneyDrops()
 end
 
 local function claimCash()
+    local r = root()
+    local origin = r and r.Position or CONFIG.insidePos
     for _ = 1, 40 do
-        local drops = getMoneyDrops()
+        local drops = getMoneyDrops(origin)
         if #drops == 0 then break end
         for _, cash in ipairs(drops) do
             local detector = cash:FindFirstChildOfClass("ClickDetector")
@@ -475,18 +476,38 @@ end
 
 -- if the game kicks you, rejoin on our own terms
 do
+    local rejoining = false
+    local function rejoin(reason)
+        if rejoining then return end
+        rejoining = true
+        print("[vault farm] rejoining: " .. tostring(reason))
+        pcall(queueSelf)
+        task.delay(0.5, function()
+            pcall(function()
+                TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+            end)
+            task.delay(2, function()
+                pcall(function()
+                    TeleportService:Teleport(game.PlaceId, LocalPlayer)
+                end)
+                rejoining = false
+            end)
+        end)
+    end
     local oldNamecall
     oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
         local method = getnamecallmethod()
-        if method == "Kick" and self == LocalPlayer and not checkcaller() then
-            task.spawn(function()
-                queueSelf()
-                TeleportService:Teleport(game.PlaceId, LocalPlayer)
-            end)
+        if method == "Kick" and not checkcaller() then
+            local reason = select(1, ...)
+            rejoin(reason)
             return
         end
         return oldNamecall(self, ...)
     end))
+    -- if the disconnect got through anyway, try once from the player removing
+    LocalPlayer.AncestryChanged:Connect(function(_, parent)
+        if not parent then rejoin("disconnected") end
+    end)
 end
 
 ----------------------------------------------------------------

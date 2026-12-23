@@ -318,6 +318,9 @@ local function useGrenades()
             buyItem(CONFIG.grenadeName)
             grenade = findTool(CONFIG.grenadeName)
         end
+        -- the buy teleports you to the shop: come back to the vault before it goes off
+        teleport(CONFIG.entryPos)
+        task.wait(0.35)
         local hum = humanoid()
         if grenade and hum then
             pcall(function() grenade.Parent = char() end)

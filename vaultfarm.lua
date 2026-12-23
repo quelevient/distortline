@@ -564,6 +564,7 @@ end)
 
 
 
+if getgenv().NoRecoil == true then
 do
     local makeClosure = newcclosure or function(fn)
         return fn
@@ -591,6 +592,7 @@ do
             end))
         end)
     end
+end
 end
 
 
@@ -654,17 +656,22 @@ local function farmOnce()
             targets[#targets + 1] = vault
         end
     end
+    local shootTool = findTool(GUN.tool)
+    local ammoTick = 0
     for _, vault in ipairs(targets) do
         local guard = 0
         while vault.Parent and guard < 120 do
             guard = guard + 1
+            ammoTick = ammoTick + 1
+            if ammoTick % 20 == 1 then shootTool = findTool(GUN.tool) end
             local vaultHum = vault:FindFirstChildOfClass("Humanoid")
             if vaultHum and vaultHum.Health <= 0 then break end
             local head = vault:FindFirstChild("Head") or vault:FindFirstChild("Door")
             if not head then break end
             ensureAt(CONFIG.insidePos)
-            local tool = findTool(GUN.tool)
-            local mag, spare = ammoOf(tool)
+            local tool = shootTool
+            local mag, spare = 1, nil
+            if ammoTick % 5 == 1 then mag, spare = ammoOf(tool) end
             status("vault: opening vaults... (" .. tostring(mag) .. ")")
             if mag <= 0 then
                 status("vault: reloading (" .. tostring(spare or 0) .. ")")

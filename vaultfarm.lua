@@ -30,6 +30,7 @@ local CONFIG = {
     lmgName = "[LMG]",
     entryPos = Vector3.new(-626.30, -20.59, -285.48),
     insidePos = Vector3.new(-657.36, -31.06, -286.84),
+    cashRadius = 40,
     vaultDoors = {
         Vector3.new(-670.94, -27.30, -268.13),
         Vector3.new(-642.74, -27.38, -268.13),
@@ -360,9 +361,12 @@ local function getMoneyDrops()
     local found = {}
     local ignored = workspace:FindFirstChild("Ignored")
     local drop = ignored and ignored:FindFirstChild("Drop")
-    if drop then
-        for _, child in ipairs(drop:GetChildren()) do
-            if child.Name == "MoneyDrop" then
+    local r = root()
+    if not drop or not r then return found end
+    for _, child in ipairs(drop:GetChildren()) do
+        if child.Name == "MoneyDrop" then
+            local pos = child:GetAttribute("OriginalPos") or (child:IsA("BasePart") and child.Position)
+            if typeof(pos) == "Vector3" and (pos - r.Position).Magnitude <= CONFIG.cashRadius then
                 found[#found + 1] = child
             end
         end

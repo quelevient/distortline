@@ -27,7 +27,6 @@ local MainEvent = ReplicatedStorage:WaitForChild("MainEvent", 10)
 local CONFIG = {
     grenadeName = "[Grenade]",
     grenadeCount = 1,
-    lmgName = "[LMG]",
     entryPos = Vector3.new(-626.30, -20.59, -285.48),
     insidePos = Vector3.new(-657.36, -31.06, -286.84),
     cashRadius = 40,
@@ -39,6 +38,16 @@ local CONFIG = {
     },
 }
 
+local GUN_ALIASES = {
+    ["lmg"] = { tool = "[LMG]", ammo = "LMG Ammo" },
+    ["drum-shotgun"] = { tool = "[Drum-Shotgun]", ammo = "Drum-Shotgun Ammo" },
+    ["drum shotgun"] = { tool = "[Drum-Shotgun]", ammo = "Drum-Shotgun Ammo" },
+    ["double-barrel"] = { tool = "[Double-Barrel SG]", ammo = "Double-Barrel SG Ammo" },
+    ["double-barrel sg"] = { tool = "[Double-Barrel SG]", ammo = "Double-Barrel SG Ammo" },
+    ["shotgun"] = { tool = "[Shotgun]", ammo = "Shotgun Ammo" },
+    ["rifle"] = { tool = "[Rifle]", ammo = "Rifle Ammo" },
+}
+local GUN = GUN_ALIASES[tostring(getgenv().Gun or "LMG"):lower()] or GUN_ALIASES["lmg"]
 ----------------------------------------------------------------
 -- status indicator
 ----------------------------------------------------------------
@@ -55,7 +64,7 @@ statusLabel.Position = UDim2.fromScale(0.5, 0.56)
 statusLabel.Size = UDim2.fromOffset(420, 16)
 statusLabel.BackgroundTransparency = 1
 statusLabel.BorderSizePixel = 0
-statusLabel.Text = "vault: idle"
+statusLabel.Text = "vault: loading in..."
 statusLabel.TextSize = 13
 statusLabel.Font = Enum.Font.Code
 statusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -287,7 +296,7 @@ local function vaultModels()
 end
 
 local function shoot(target)
-    local tool = findTool(CONFIG.lmgName)
+    local tool = findTool(GUN.tool)
     local handle = tool and tool:FindFirstChild("Handle")
     local r = root()
     if not tool or not handle or not r or not target then return false end
@@ -565,6 +574,7 @@ end
 -- main
 ----------------------------------------------------------------
 local function farmOnce()
+    status("vault: loading in...")
     if not waitForCharacter() then return end
     syncDesync()
     local vaults = vaultModels()
@@ -582,7 +592,7 @@ local function farmOnce()
     teleport(Vector3.new(8000, 3000, 8000))
     -- hold the lmg and reload while the grenade cooks
     pcall(function()
-        local tool = findTool(CONFIG.lmgName)
+        local tool = findTool(GUN.tool)
         local hum = humanoid()
         if tool and hum then
             tool.Parent = char()
@@ -599,11 +609,11 @@ local function farmOnce()
     task.wait(0.5)
 
     -- 3. the lmg
-    local lmg = findTool(CONFIG.lmgName)
+    local lmg = findTool(GUN.tool)
     if not lmg then
         status("vault: purchasing lmg")
-        buyItem(CONFIG.lmgName)
-        lmg = findTool(CONFIG.lmgName)
+        buyItem(GUN.tool)
+        lmg = findTool(GUN.tool)
     end
     if not lmg then
         warn("[vault farm] no lmg, stopping this run")
@@ -629,7 +639,7 @@ local function farmOnce()
             if vaultHum and vaultHum.Health <= 0 then break end
             local head = vault:FindFirstChild("Head") or vault:FindFirstChild("Door")
             if not head then break end
-            local tool = findTool(CONFIG.lmgName)
+            local tool = findTool(GUN.tool)
             local mag, spare = ammoOf(tool)
             status("vault: opening vaults... (" .. tostring(mag) .. ")")
             if mag <= 0 then
@@ -639,7 +649,7 @@ local function farmOnce()
                 local mag2, spare2 = ammoOf(tool)
                 if mag2 <= 0 and (spare2 or 0) <= 0 then
                     status("vault: purchasing ammo")
-                    buyItem("LMG Ammo")
+                    buyItem(GUN.ammo)
                     task.wait(0.3)
                     reload(tool)
                     task.wait(1.0)

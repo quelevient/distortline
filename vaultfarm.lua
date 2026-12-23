@@ -152,6 +152,16 @@ local function teleportReal(position)
     return true
 end
 
+local function ensureAt(position, radius)
+    local r = root()
+    if not r then return end
+    if (r.Position - position).Magnitude > (radius or 25) then
+        syncDesync()
+        teleportReal(position)
+        task.wait(0.3)
+    end
+end
+
 local function teleport(position)
     if Csync then
         moveDesync(position)
@@ -305,12 +315,17 @@ end
 
 local function shoot(target)
     local tool = findTool(GUN.tool)
-    local handle = tool and tool:FindFirstChild("Handle")
     local r = root()
-    if not tool or not handle or not r or not target then return false end
+    if not tool or not r or not target then return false end
     if tool.Parent ~= char() then
         pcall(function() tool.Parent = char() end)
     end
+    local hum = humanoid()
+    if hum then
+        pcall(function() hum:EquipTool(tool) end)
+    end
+    local handle = tool:FindFirstChild("Handle")
+    if not handle then return false end
     local origin = r.Position
     local delta = target.Position - origin
     if delta.Magnitude < 0.001 then return false end
@@ -647,6 +662,7 @@ local function farmOnce()
             if vaultHum and vaultHum.Health <= 0 then break end
             local head = vault:FindFirstChild("Head") or vault:FindFirstChild("Door")
             if not head then break end
+            ensureAt(CONFIG.insidePos)
             local tool = findTool(GUN.tool)
             local mag, spare = ammoOf(tool)
             status("vault: opening vaults... (" .. tostring(mag) .. ")")
